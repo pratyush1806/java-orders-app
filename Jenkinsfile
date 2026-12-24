@@ -8,14 +8,17 @@ pipeline {
 
     environment {
         APP_NAME = 'java-orders-app'
+        DOCKER_REPO_NAME = 'prat1980/java-orders-app'
     }
 
     stages {
         stage('Check') {
             steps {
                 script {
-                    def props = readProperties file: 'src/main/resources/application.properties'
-                    env.IMAGE_TAG = props['app.version']
+                    env.IMAGE_TAG = sh(
+                        script: 'mvn help:evaluate -Dexpression=project.version -q -DforceStdout',
+                        returnStdout: true
+                    ).trim()
 
                     env.GIT_COMMIT_SHORT = sh(
                         script: 'git rev-parse --short HEAD',
@@ -108,11 +111,13 @@ pipeline {
 
         stage('Docker Build') {
             steps {
-                echo 'docker build \
-					--label app=${APP_NAME} \
+                sh '''
+                    docker build \
+					--label "app=${APP_NAME}" \
 					--label "commit=${GIT_COMMIT_SHORT}" \
 					--label "build=${BUILD_NUMBER}" \
-					-t ${IMAGE_NAME} .'
+					-t ${IMAGE_NAME} .
+                '''
             }
         }
     }
