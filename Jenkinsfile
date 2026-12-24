@@ -13,6 +13,18 @@ pipeline {
     stages {
         stage('Check') {
             steps {
+                script {
+                    def props = readProperties file: 'src/main/resources/application.properties'
+                    env.IMAGE_TAG = props['app.version']
+
+                    env.GIT_COMMIT_SHORT = sh(
+                        script: 'git rev-parse --short HEAD',
+                        returnStdout: true
+                    ).trim()
+
+                    env.IMAGE_NAME = "${DOCKER_REPO_NAME}:${IMAGE_TAG}"
+                    echo "Image Name: ${env.IMAGE_NAME}"
+                }
                 sh '''
                     mvn --version
                     java --version
@@ -96,14 +108,11 @@ pipeline {
 
         stage('Docker Build') {
             steps {
-                echo "Docker Build"
-//                sh '''
-//					docker build \
-//					--label app=${APP_NAME} \
-//					--label "commit=${GIT_COMMIT_SHORT}" \
-//					--label "build=${BUILD_NUMBER}" \
-//					-t ${IMAGE_NAME} .
-//				'''
+                echo "docker build \
+					--label app=${APP_NAME} \
+					--label "commit=${GIT_COMMIT_SHORT}" \
+					--label "build=${BUILD_NUMBER}" \
+					-t ${IMAGE_NAME} ."
             }
         }
     }
