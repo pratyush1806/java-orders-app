@@ -72,5 +72,26 @@ pipeline {
                 }
             }
         }
+
+        stage('Trivy Files Scan') {
+            steps {
+                sh '''
+                    mkdir -p .trivy/contrib
+
+                    if [ ! -f .trivy/contrib/html.tpl ]; then
+                        curl -sSL \
+                            https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/html.tpl \
+                            -o .trivy/contrib/html.tpl
+                    fi
+
+                    trivy fs \
+                        --scanners vuln,secret,misconfig \
+                        --exit-code 0 \
+                        --format template --template "@.trivy/contrib/html.tpl" -o trivy-fs-report.html \
+                        --severity MEDIUM,HIGH,CRITICAL \
+                        .
+                '''
+            }
+        }
     }
 }
