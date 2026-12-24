@@ -108,11 +108,11 @@ pipeline {
 
         stage('Docker Build') {
             steps {
-                echo "docker build \
+                echo 'docker build \
 					--label app=${APP_NAME} \
 					--label "commit=${GIT_COMMIT_SHORT}" \
 					--label "build=${BUILD_NUMBER}" \
-					-t ${IMAGE_NAME} ."
+					-t ${IMAGE_NAME} .'
             }
         }
     }
