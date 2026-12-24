@@ -1,7 +1,7 @@
 # ==========================================
 # Stage 1: Build the application with Maven
 # ==========================================
-FROM maven:3.9.9-eclipse-temurin-17-alpine AS build
+FROM maven:3.9.9-eclipse-temurin-17 AS build
 
 WORKDIR /app
 
