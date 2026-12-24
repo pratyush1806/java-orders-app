@@ -116,6 +116,12 @@ pipeline {
                         .
                 '''
             }
+
+            post {
+                always {
+                    archiveArtifacts artifacts: 'trivy-fs-report.html', allowEmptyArchive: true
+                }
+            }
         }
 
         stage('Docker Build') {
