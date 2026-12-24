@@ -9,6 +9,11 @@ pipeline {
     environment {
         APP_NAME = 'java-orders-app'
         DOCKER_REPO_NAME = 'prat1980/java-orders-app'
+
+        // GitOps repository
+        GITOPS_REPO_URL = "github.com/pratyush1806/java-orders-gitops.git"
+        GITOPS_REPO_NAME = "java-orders-gitops"
+        GITOPS_CREDENTIALS = "github-pat-login"
     }
 
     stages {
@@ -119,6 +124,61 @@ pipeline {
 					-t ${IMAGE_NAME} .
                 '''
             }
+        }
+
+        stage('Trivy Image Scan') {
+            steps {
+                sh '''
+					mkdir -p .trivy/contrib
+
+					if [ ! -f .trivy/contrib/html.tpl ]; then
+						curl -sSL \
+							https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/html.tpl \
+							-o .trivy/contrib/html.tpl
+					fi
+
+					trivy image \
+						--exit-code 0 \
+						--format template --template "@.trivy/contrib/html.tpl" -o trivy-image-report.html \
+						--severity HIGH,CRITICAL \
+						${IMAGE_NAME}
+				'''
+            }
+
+            post {
+                always {
+                    archiveArtifacts artifacts: 'trivy-image-report.html', allowEmptyArchive: true
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "SUCCESS: ${APP_NAME} pipeline completed."
+            echo "Docker image: ${IMAGE_NAME}"
+        }
+
+        failure {
+            script {
+                echo 'Failure'
+            }
+        }
+
+        fixed {
+            script {
+                echo 'Fixed'
+            }
+        }
+
+        cleanup {
+            sh '''
+                # Clean up any gitops directory for next runs
+				rm -rf ${GITOPS_REPO_NAME}
+
+				# Clean up image to save space locally
+				docker image rm ${IMAGE_NAME} || true
+            '''
         }
     }
 }

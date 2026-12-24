@@ -21,7 +21,7 @@ FROM eclipse-temurin:17-jre
 WORKDIR /app
 
 # Create a non-root user and group for security
-RUN addgroup -S spring && adduser -S spring -G spring
+RUN groupadd --system spring && useradd --system --gid spring spring
 USER spring:spring
 
 # Copy only the built JAR from the build stage
