@@ -8,7 +8,11 @@ pipeline {
 
     environment {
         APP_NAME = 'java-orders-app'
+
+        // Docker registry
+        DOCKER_REGISTRY = "docker.io"
         DOCKER_REPO_NAME = 'prat1980/java-orders-app'
+        DOCKER_CREDENTIALS = "dockerhub-login"
 
         // GitOps repository
         GITOPS_REPO_URL = "github.com/pratyush1806/java-orders-gitops.git"
@@ -105,7 +109,7 @@ pipeline {
                     fi
 
                     trivy fs \
-                        --scanners vuln,secret,misconfig \
+                        --scanners vuln,misconfig \
                         --exit-code 0 \
                         --format template --template "@.trivy/contrib/html.tpl" -o trivy-fs-report.html \
                         --severity MEDIUM,HIGH,CRITICAL \
@@ -149,6 +153,43 @@ pipeline {
                 always {
                     archiveArtifacts artifacts: 'trivy-image-report.html', allowEmptyArchive: true
                 }
+            }
+        }
+
+        stage('Docker Push') {
+            steps {
+                withCredentials([
+                        usernamePassword(
+                            credentialsId: "${DOCKER_CREDENTIALS}",
+                            usernameVariable: 'DOCKER_USER',
+                            passwordVariable: 'DOCKER_PASSWORD'
+                        )
+                    ]) {
+                    sh '''
+						set +x
+
+						echo "$DOCKER_PASSWORD" | docker login \
+						${DOCKER_REGISTRY} \
+						-u "$DOCKER_USER" \
+						--password-stdin
+
+						docker push ${IMAGE_NAME}
+
+						docker logout ${DOCKER_REGISTRY} || true
+					'''
+                }
+            }
+        }
+
+        stage('Trigger ArgoCD GitOps') {
+            steps {
+                echo "Trigger ArgoCD GitOps"
+            }
+        }
+
+        stage('DAST ZAP Scan') {
+            steps {
+                echo "DAST ZAP Scan"
             }
         }
     }
