@@ -37,6 +37,7 @@ pipeline {
 
                     env.IMAGE_NAME = "${DOCKER_REPO_NAME}:${IMAGE_TAG}"
                     echo "Image Name: ${env.IMAGE_NAME}"
+                    echo "WORKSPACE: ${WORKSPACE}"
                 }
                 sh '''
                     mvn --version
@@ -260,7 +261,7 @@ pipeline {
 						-f openapi \
 						-r /zap/wrk/zap-report.html \
 						-I
-ls -lah "${WORKSPACE}/"
+
 					# Stop container after scan
 					docker stop ${CONTAINER_NAME}
 				'''
