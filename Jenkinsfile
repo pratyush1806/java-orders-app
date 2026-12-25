@@ -124,6 +124,18 @@ pipeline {
             }
         }
 
+        stage('Snyk Dependency Scan') {
+            steps {
+                sh 'snyk test --file=pom.xml --json | snyk-to-html -o snyk-report.html'
+            }
+
+            post {
+                always {
+                    archiveArtifacts artifacts: 'snyk-report.html', allowEmptyArchive: true
+                }
+            }
+        }
+
         stage('Docker Build') {
             steps {
                 sh '''
