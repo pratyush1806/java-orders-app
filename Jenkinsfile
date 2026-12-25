@@ -8,6 +8,7 @@ pipeline {
 
     environment {
         APP_NAME = 'java-orders-app'
+        APP_OPEN_API_SPECS = "http://host.docker.internal:8181/v3/api-docs"
 
         // Docker registry
         DOCKER_REGISTRY = "docker.io"
