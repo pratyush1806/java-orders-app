@@ -260,7 +260,7 @@ pipeline {
 						-f openapi \
 						-r /zap/wrk/zap-report.html \
 						-I
-
+ls -lah "${WORKSPACE}/"
 					# Stop container after scan
 					docker stop ${CONTAINER_NAME}
 				'''
