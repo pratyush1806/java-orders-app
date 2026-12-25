@@ -237,33 +237,14 @@ pipeline {
         stage('DAST ZAP Scan') {
             steps {
                 sh '''
-					CONTAINER_NAME="zap-dast-scanner"
-
-					# Create a persistent container if it doesn't exist
-					if ! docker container inspect ${CONTAINER_NAME} >/dev/null 2>&1; then
-						docker run -d \
-							--name ${CONTAINER_NAME} \
-							-v "${WORKSPACE}:/zap/wrk/:rw" \
-							--entrypoint tail \
-							ghcr.io/zaproxy/zaproxy:stable \
-							-f /dev/null
-					fi
-
-					# Start container if stopped
-					if [ "$(docker inspect -f '{{.State.Running}}' ${CONTAINER_NAME})" != "true" ]; then
-						docker start ${CONTAINER_NAME}
-					fi
-
-					# Execute ZAP inside the existing container
-					docker exec ${CONTAINER_NAME} \
-						zap-api-scan.py \
-						-t ${APP_OPEN_API_SPECS} \
-						-f openapi \
-						-r /zap/wrk/zap-report.html \
-						-I
-
-					# Stop container after scan
-					docker stop ${CONTAINER_NAME}
+					docker run --rm \
+                        -v "${WORKSPACE}:/zap/wrk/:rw" \
+                        ghcr.io/zaproxy/zaproxy:stable \
+                        zap-api-scan.py \
+                        -t "${APP_OPEN_API_SPECS}" \
+                        -f openapi \
+                        -r /zap/wrk/zap-report.html \
+                        -I
 				'''
             }
 
