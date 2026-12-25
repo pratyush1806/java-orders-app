@@ -197,17 +197,78 @@ pipeline {
 					'''
                 }
             }
+
+            post {
+                always {
+                    archiveArtifacts artifacts: 'zap-report.html', allowEmptyArchive: true
+                }
+            }
         }
 
         stage('Trigger ArgoCD GitOps') {
             steps {
-                echo "Trigger ArgoCD GitOps"
+                withCredentials([usernamePassword(
+                        credentialsId: "${GITOPS_CREDENTIALS}",
+                        usernameVariable: 'GIT_USER',
+                        passwordVariable: 'GIT_TOKEN'
+                    )]) {
+                    sh '''
+                        # Clone the GitOps manifest repository
+						git clone https://${GIT_USER}:${GIT_TOKEN}@${GITOPS_REPO_URL}
+						cd ${GITOPS_REPO_NAME}
+
+						# Configure Git commit identity
+						git config user.name "Pratyush Majumdar"
+						git config user.email ${ADMIN_EMAIL}
+
+                        # Safely update image tag in YAML using yq
+                        yq e '.spec.template.spec.containers[0].image = strenv(IMAGE_NAME)' -i k8s/deployment.yaml
+
+                        # Commit and push only if changes were actually made
+						git add .
+
+						if ! git diff --cached --quiet; then
+							git commit -m "GitOps: updated image tag to ${IMAGE_TAG}"
+							git push origin main
+						else
+							echo "No changes to commit."
+						fi
+                    '''
+                }
             }
         }
 
         stage('DAST ZAP Scan') {
             steps {
-                echo "DAST ZAP Scan"
+                sh '''
+					CONTAINER_NAME="zap-dast-scanner"
+
+					# Create a persistent container if it doesn't exist
+					if ! docker container inspect ${CONTAINER_NAME} >/dev/null 2>&1; then
+						docker run -d \
+							--name ${CONTAINER_NAME} \
+							-v "${WORKSPACE}:/zap/wrk/:rw" \
+							--entrypoint tail \
+							ghcr.io/zaproxy/zaproxy:stable \
+							-f /dev/null
+					fi
+
+					# Start container if stopped
+					if [ "$(docker inspect -f '{{.State.Running}}' ${CONTAINER_NAME})" != "true" ]; then
+						docker start ${CONTAINER_NAME}
+					fi
+
+					# Execute ZAP inside the existing container
+					docker exec ${CONTAINER_NAME} \
+						zap-api-scan.py \
+						-t ${APP_OPEN_API_SPECS} \
+						-f openapi \
+						-r /zap/wrk/zap-report.html \
+						-I
+
+					# Stop container after scan
+					docker stop ${CONTAINER_NAME}
+				'''
             }
         }
     }
@@ -220,13 +281,13 @@ pipeline {
 
         failure {
             script {
-                echo 'Failure'
+                echo 'Send Failure Email'
             }
         }
 
         fixed {
             script {
-                echo 'Fixed'
+                echo 'Send Fixed Email'
             }
         }
 
