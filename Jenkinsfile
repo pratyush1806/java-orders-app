@@ -271,6 +271,12 @@ pipeline {
 					docker stop ${CONTAINER_NAME}
 				'''
             }
+
+            post {
+                always {
+                    archiveArtifacts artifacts: 'zap-report.html', allowEmptyArchive: true
+                }
+            }
         }
     }
 
