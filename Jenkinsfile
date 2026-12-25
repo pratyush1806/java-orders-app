@@ -198,12 +198,6 @@ pipeline {
 					'''
                 }
             }
-
-            post {
-                always {
-                    archiveArtifacts artifacts: 'zap-report.html', allowEmptyArchive: true
-                }
-            }
         }
 
         stage('Trigger ArgoCD GitOps') {
