@@ -176,6 +176,25 @@ pipeline {
             }
         }
 
+        stage('Trivy Generate SBOM') {
+            // generated file can be read using https://cyclonedx.github.io/Sunshine/
+            steps {
+                sh '''
+                    trivy image \
+                        --scanners vuln \
+                        --format cyclonedx \
+                        --output sbom.cdx.json \
+                        ${IMAGE_NAME}
+                '''
+            }
+
+            post {
+                always {
+                    archiveArtifacts artifacts: 'sbom.cdx.json', allowEmptyArchive: true
+                }
+            }
+        }
+
         stage('Docker Push') {
             steps {
                 withCredentials([
@@ -234,7 +253,7 @@ pipeline {
             }
         }
 
-        stage('DAST ZAP Scan') {
+        stage('DAST OWASP ZAP Scan') {
             steps {
                 sh '''
 					docker run --rm \

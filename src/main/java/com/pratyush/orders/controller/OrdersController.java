@@ -6,6 +6,7 @@ import com.pratyush.orders.service.OrdersService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.lang.management.ManagementFactory;
@@ -25,7 +26,12 @@ public class OrdersController {
     }
 
     @GetMapping("/api/orders")
-    public OrdersResponse orders() {
+    public OrdersResponse getAllOrders() {
         return ordersService.getAllOrders();
+    }
+
+    @GetMapping("/api/orders/{id}")
+    public OrdersResponse getOrdersById(@PathVariable String id) {
+        return ordersService.getOrdersById(id);
     }
 }
