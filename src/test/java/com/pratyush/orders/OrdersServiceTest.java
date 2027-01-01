@@ -1,19 +1,23 @@
 package com.pratyush.orders;
 
 import com.pratyush.orders.models.OrdersResponse;
+import com.pratyush.orders.repository.OrdersRepository;
 import com.pratyush.orders.service.OrdersService;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
+@ExtendWith(MockitoExtension.class)
 public class OrdersServiceTest {
-    private OrdersService ordersService;
+    @Mock
+    private OrdersRepository ordersRepository;
 
-    @BeforeEach
-    void setUp() {
-        ordersService = new OrdersService();
-    }
+    @InjectMocks
+    private OrdersService ordersService;
 
     @Test
     void getAllOrders_shouldReturnNonNullResponse() {

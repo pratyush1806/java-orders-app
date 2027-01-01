@@ -1,6 +1,5 @@
 package com.pratyush.orders.service;
 
-import com.pratyush.orders.models.Item;
 import com.pratyush.orders.models.Order;
 import com.pratyush.orders.models.OrdersResponse;
 import com.pratyush.orders.repository.OrdersRepository;
@@ -9,8 +8,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.sql.Timestamp;
-import java.time.Instant;
 import java.util.List;
 
 @Service
